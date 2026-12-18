@@ -38,7 +38,7 @@ public struct CodableArchiver {
         do {
             
             let data    = try Data(contentsOf: url)
-            unarchiver  = try! NSKeyedUnarchiver(forReadingFrom: data)
+            unarchiver  = try NSKeyedUnarchiver(forReadingFrom: data)
             
         } catch {
             
