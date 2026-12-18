@@ -33,18 +33,29 @@ public struct CodableArchiver {
         
         var unarchived: T?
         
+        var unarchiver: NSKeyedUnarchiver?
+        
         do {
             
-            let data = try Data(contentsOf: url)
+            let data    = try Data(contentsOf: url)
+            unarchiver  = try! NSKeyedUnarchiver(forReadingFrom: data)
             
-            let unarchiver = try! NSKeyedUnarchiver(forReadingFrom: data)
+        } catch {
             
-            unarchived = try unarchiver.decodeTopLevelDecodable(T.self, forKey: NSKeyedArchiveRootObjectKey)
-            
-            unarchiver.finishDecoding()
+            loud("\(#function)\nError reading data at: \(url)\n\(error)")
             
         }
-        catch { loud("\(#function)\nError unarchiving: \(url)\n\(error)") }
+        
+        do {
+            
+            unarchived  = try unarchiver?.decodeTopLevelDecodable(T.self, forKey: NSKeyedArchiveRootObjectKey)
+            unarchiver?.finishDecoding()
+            
+        } catch {
+            
+            loud("\(#function)\nError unarchiving: \(url)\n\(error)")
+            
+        }
         
         return unarchived
     }
