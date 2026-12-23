@@ -26,50 +26,27 @@ public struct CodableArchiver {
             try archiver.encodedData.write(to: url)
             
         }
-        
         catch { loud("\(#function)\n\nError archiving: Error\n\(error)") }
-        
     }
     
-    private static func unarchive<T: Decodable>(fileAtURL url: URL) -> T? {
-        let pid = ProcessInfo.processInfo.processIdentifier
-        let data: Data
+    private static func unarchive<T: Decodable> (fileAtURL url: URL) -> T? {
         
-        do { data = try Data(contentsOf: url) }
-        catch {
-            
-            let exists = FileManager.default.fileExists(atPath: url.path)
-            loud("\(#function) [pid=\(pid)] Error reading data at: \(url) (exists=\(exists))\n\(error)")
-            
-            return nil
-            
-        }
-        
-        let unarchiver: NSKeyedUnarchiver
-        do { unarchiver = try NSKeyedUnarchiver(forReadingFrom: data) }
-        catch {
-            
-            loud("\(#function) [pid=\(pid)] Error creating unarchiver for: \(url) (bytes=\(data.count))\n\(error)")
-            
-            return nil
-            
-        }
-        
-        defer { unarchiver.finishDecoding() }
+        var unarchived: T?
         
         do {
             
-            return try unarchiver.decodeTopLevelDecodable(T.self,
-                                                          forKey: NSKeyedArchiveRootObjectKey)
+            let data = try Data(contentsOf: url)
             
-        } catch {
+            let unarchiver = try! NSKeyedUnarchiver(forReadingFrom: data)
             
-            loud("\(#function) [pid=\(pid)] Error unarchiving: \(url)\n\(error)")
+            unarchived = try unarchiver.decodeTopLevelDecodable(T.self, forKey: NSKeyedArchiveRootObjectKey)
             
-            return nil
+            unarchiver.finishDecoding()
             
         }
+        catch { loud("\(#function)\nError unarchiving: \(url)\n\(error)") }
         
+        return unarchived
     }
     
     public static func unarchive<T: Decodable> (file: String, inSubDir subDir: String?) -> T? {
