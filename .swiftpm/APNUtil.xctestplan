@@ -1,0 +1,28 @@
+{
+  "configurations" : [
+    {
+      "id" : "16189B9F-28BF-48B4-A7EC-3A8B3BD878A1",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "skippedTests" : [
+        "ReportTests\/testColumnate()"
+      ],
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "APNUtilTests",
+        "name" : "APNUtilTests"
+      }
+    }
+  ],
+  "version" : 1
+}
